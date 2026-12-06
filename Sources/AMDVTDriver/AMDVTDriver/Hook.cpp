@@ -481,6 +481,7 @@ NTSTATUS NptHookManager::RemoveHookInSignleCore(PVOID pHookOriginVirtAddr, UINT3
 	SIZE_TYPE swapPageIdx = INVALID_INDEX;
 	SIZE_TYPE hookIdx = INVALID_INDEX;
 	UINT8* swapPageVirtAddr = NULL;
+	UINT8* originPageVirtAddr = NULL;
 	PTR_TYPE swapPagePhyAddr = INVALID_ADDR;
 	PageTableLevel123Entry permission = {};
 
@@ -505,12 +506,13 @@ NTSTATUS NptHookManager::RemoveHookInSignleCore(PVOID pHookOriginVirtAddr, UINT3
 			SwapPageRecord& record = hookData[idx].swapPageRecord[swapPageIdx];
 
 			swapPageVirtAddr = (UINT8*)record.pSwapVirtAddr;
+			originPageVirtAddr = (UINT8*)record.pOriginVirtAddr;
 
 			//获取交换页的物理地址
-			swapPagePhyAddr = MmGetPhysicalAddress((PVOID)swapPageVirtAddr).QuadPart;
+			swapPagePhyAddr = record.pSwapPhyAddr;
 
 			//还原HOOK
-			swapPageVirtAddr[(PTR_TYPE)record.pOriginVirtAddr & 0xfff] = *((UINT8*)record.pOriginVirtAddr);
+			swapPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff] = originPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff];
 
 			if (!(--record.refCnt))
 			{
